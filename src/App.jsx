@@ -13,6 +13,7 @@ import Journals from './pages/Journals';
 import Bags from './pages/Bags';
 import Brochure from './pages/Brochure';
 import BusinessCards from './pages/BusinessCards';
+import Authenticity from './pages/Authenticity';
 
 const ScrollToTop = () => {
   const { pathname } = useLocation();
@@ -39,6 +40,7 @@ const App = () => {
             <Route path="/contact" element={<Contact />} />
             <Route path="/brochure" element={<Brochure />} />
             <Route path="/business-cards" element={<BusinessCards />} />
+            <Route path="/authenticity" element={<Authenticity />} />
 
             {/* Redirects from old site routes */}
             <Route path="/store" element={<Navigate to="/designs" replace />} />

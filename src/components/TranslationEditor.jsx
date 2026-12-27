@@ -80,6 +80,13 @@ const TranslationEditor = () => {
       ]
     },
     {
+      title: 'Authenticity Page',
+      keys: [
+        'authenticity.title',
+        'authenticity.description'
+      ]
+    },
+    {
       title: 'Navigation & Footer',
       keys: [
         'nav.home',
