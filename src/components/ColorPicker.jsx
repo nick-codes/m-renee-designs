@@ -11,6 +11,7 @@ const ColorPicker = () => {
   const [activeColor, setActiveColor] = useState(null);
   const [showExportText, setShowExportText] = useState(false);
   const [exportText, setExportText] = useState('');
+  const [showColorPicker, setShowColorPicker] = useState(false);
   const exportTextareaRef = useRef(null);
   const [colors, setColors] = useState({
     // Header & Footer
@@ -78,8 +79,6 @@ const ColorPicker = () => {
       ]
     }
   ];
-
-  const [showColorPicker, setShowColorPicker] = useState(false);
 
   const handleColorChange = (color) => {
     if (activeColor) {

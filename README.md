@@ -13,7 +13,7 @@ A modern, responsive website for M. Renee Designs - showcasing bespoke wearable 
 - **Responsive Design** - Optimized for mobile, tablet, and desktop
 - **Progressive Image Loading** - Blur-up effect and lazy loading for improved performance on slow connections
 - **Instagram Feed Loader** - Loading spinner for iframe content
-- **Automatic Image Optimization** - Images compressed during build (80% quality JPEG, optimized PNG/SVG)
+- **Optional Image Compression** - `COMPRESS_IMAGES=true npm run build` compresses images (80% quality JPEG, optimized PNG); off by default
 - **Color Picker** - Live theme customization (only visible on localhost or nick.codes domains)
 - **Translation Editor** - Edit all website copy in real-time (only visible on localhost or nick.codes domains)
 - **Dynamic Logos** - SVG logos with customizable colors
@@ -40,17 +40,11 @@ A modern, responsive website for M. Renee Designs - showcasing bespoke wearable 
 
 ## 🚀 Deployment
 
-### For Developers
+Merging to `main` publishes to https://mrd.nick.codes. Pushing a tag such as `v1.0.0` publishes to
+https://mreneedesigns.com. See [docs/releasing.md](docs/releasing.md) for setup, releases and rollback.
 
-**Deploy to Development (mrd.nick.codes):**
-```bash
-npm run deploy
-```
-
-**Deploy to Production (mreneedesigns.com):**
-```bash
-npm run deploy-production
-```
+Until that setup is done, publish by hand with `npm run deploy` (test) and
+`npm run deploy-production` (live).
 
 ### First-Time Production Setup
 

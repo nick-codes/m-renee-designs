@@ -1,0 +1,132 @@
+name: site
+
+# Checks, builds and publishes the site. See docs/releasing.md.
+#   pull request     -> lint, build and check only
+#   push to main     -> also publishes to https://mrd.nick.codes
+#   push of a v* tag -> also publishes to https://mreneedesigns.com and creates a GitHub release
+#   manual run       -> publishes the branch or tag it is started on, by the same rules
+#
+# Both sites are GitHub Pages sites served from a gh-pages branch: the test site from this
+# repository, the live one from PRODUCTION_REPO. A push made with the workflow's own token does
+# not start a Pages build, so each environment holds a PAGES_PUBLISH_TOKEN of its own.
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PRODUCTION_REPO: nick-codes/mreneedesigns
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check the release tag
+        if: github.ref_type == 'tag'
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Release tags look like v1.2.3"; exit 1; }
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "::error::$GITHUB_REF_NAME is not on main"; exit 1; }
+
+      # Photos, videos and PDFs are in Git LFS and GitHub meters every download, so keep them
+      # between runs. assets/ holds the raw footage, which the site does not use.
+      - name: Fingerprint the LFS files
+        id: lfs
+        run: echo "key=$(git lfs ls-files --long --exclude=/assets | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .git/lfs
+          key: lfs-${{ steps.lfs.outputs.key }}
+          restore-keys: lfs-
+      - name: Fetch the photos and videos
+        run: git lfs pull --exclude=/assets
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      # Install scripts only download image compression programs, which are off (docs/releasing.md)
+      # and whose downloads sometimes fail.
+      - run: npm ci --ignore-scripts
+      - run: npm run lint
+      - run: npm run build
+
+      - name: Prepare the files to publish
+        env:
+          SITE_ENV: ${{ github.ref_type == 'tag' && 'production' || 'staging' }}
+        run: |
+          if [ "$SITE_ENV" = production ]; then cp CNAME.production dist/CNAME; fi
+          touch dist/.nojekyll
+          printf '{"sha":"%s","ref":"%s","environment":"%s"}\n' "$GITHUB_SHA" "$GITHUB_REF_NAME" "$SITE_ENV" > dist/version.json
+      - run: node tools/check-dist.mjs dist
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: dist
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: build
+    # The test site waits for the PAGES_READY variable, so main stays green until it is set up.
+    # A release tag never waits: without a token it fails and says so.
+    if: github.event_name != 'pull_request' && (github.ref_type == 'tag' || (github.ref == 'refs/heads/main' && vars.PAGES_READY == 'true'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment:
+      name: ${{ github.ref_type == 'tag' && 'production' || 'staging' }}
+      url: ${{ github.ref_type == 'tag' && 'https://mreneedesigns.com' || 'https://mrd.nick.codes' }}
+    concurrency:
+      group: publish-${{ github.ref_type == 'tag' && 'production' || 'staging' }}
+      cancel-in-progress: false
+    env:
+      SITE_URL: ${{ github.ref_type == 'tag' && 'https://mreneedesigns.com' || 'https://mrd.nick.codes' }}
+    steps:
+      - name: Check the publishing token
+        env:
+          TOKEN: ${{ secrets.PAGES_PUBLISH_TOKEN }}
+        run: |
+          [ -n "$TOKEN" ] || { echo "::error::This environment has no PAGES_PUBLISH_TOKEN; see docs/releasing.md"; exit 1; }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: dist
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ github.ref_type == 'tag' && env.PRODUCTION_REPO || github.repository }}
+          ref: gh-pages
+          token: ${{ secrets.PAGES_PUBLISH_TOKEN }}
+          path: published
+      - name: Publish
+        run: bash tools/publish.sh dist published
+      - name: Check the site
+        run: node tools/smoke.mjs dist "$SITE_URL"
+
+  release:
+    needs: publish
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes
