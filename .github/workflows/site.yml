@@ -55,7 +55,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      # Install scripts only download image compression programs, which are off (docs/releasing.md)
+      # and whose downloads sometimes fail.
+      - run: npm ci --ignore-scripts
       - run: npm run lint
       - run: npm run build
 

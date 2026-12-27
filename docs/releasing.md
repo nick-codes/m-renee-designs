@@ -50,4 +50,4 @@ them and skips `assets/`, the raw footage the site does not use.
 
 The photos are published as they are. `COMPRESS_IMAGES=true npm run build` compresses them (JPEG
 quality 80), which roughly halves the site's size. To publish that, set the variable on the
-workflow's build step and compare the photos on https://mrd.nick.codes before a release.
+workflow's build step, remove `--ignore-scripts` from its `npm ci`, and compare the photos on https://mrd.nick.codes before a release.
