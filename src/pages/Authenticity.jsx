@@ -26,6 +26,9 @@ const buildEmbedUrl = (search) => {
 const Authenticity = () => {
   const { t } = useTranslation();
   const { search } = useLocation();
+  // Someone who arrives from a tag already has the answer below; the
+  // instructions are for typing a SKU.
+  const tapped = new URLSearchParams(search).has('notch_tag');
   const frameRef = useRef(null);
   const [height, setHeight] = useState(320);
 
@@ -50,7 +53,11 @@ const Authenticity = () => {
         color: 'var(--textbox-text)'
       }}>
         <h1 className="text-2xl md:text-4xl font-bold">{t('authenticity.title')}</h1>
-        <p className="text-base md:text-lg" style={{ margin: '16px 0', whiteSpace: 'pre-line' }}>{t('authenticity.description')}</p>
+        {tapped ? (
+          <div style={{ height: '16px' }} />
+        ) : (
+          <p className="text-base md:text-lg" style={{ margin: '16px 0', whiteSpace: 'pre-line' }}>{t('authenticity.description')}</p>
+        )}
         <iframe
           ref={frameRef}
           src={buildEmbedUrl(search)}
