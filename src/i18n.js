@@ -117,7 +117,7 @@ const resources = {
 
       // Authenticity page
       "authenticity.title": "Authenticity Check",
-      "authenticity.description": "Confirm that your piece was made by M. Renee Designs. Type the SKU from its label, or, if it has an NFC tag, hold your phone to the tag.",
+      "authenticity.description": "Confirm that your piece was made by M. Renee Designs.\nType the SKU from its label, or, if it has an NFC tag, hold your phone to the tag.",
 
       // Footer
       "footer.copyright": "M. Renee Designs. All rights reserved.",
