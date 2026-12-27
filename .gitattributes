@@ -1,6 +1,6 @@
-*.mp3 filter=lfs diff=lfs merge=lfs -binary
-*.mp4 filter=lfs diff=lfs merge=lfs -binary
-*.mov filter=lfs diff=lfs merge=lfs -binary
-*.jpg filter=lfs diff=lfs merge=lfs -binary
-*.jpeg filter=lfs diff=lfs merge=lfs -binary
-*.pdf filter=lfs diff=lfs merge=lfs -text
+*.[mM][pP]3 filter=lfs diff=lfs merge=lfs -binary
+*.[mM][pP]4 filter=lfs diff=lfs merge=lfs -binary
+*.[mM][oO][vV] filter=lfs diff=lfs merge=lfs -binary
+*.[jJ][pP][gG] filter=lfs diff=lfs merge=lfs -binary
+*.[jJ][pP][eE][gG] filter=lfs diff=lfs merge=lfs -binary
+*.[pP][dD][fF] filter=lfs diff=lfs merge=lfs -text
