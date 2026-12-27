@@ -1,5 +1,6 @@
 import { copyFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import process from 'node:process'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import viteImagemin from 'vite-plugin-imagemin'
@@ -26,7 +27,8 @@ export default defineConfig({
   plugins: [
     react(),
     authenticityPage(),
-    viteImagemin({
+    // Off by default: the published photos are the originals. See docs/releasing.md.
+    process.env.COMPRESS_IMAGES === 'true' && viteImagemin({
       gifsicle: {
         optimizationLevel: 7,
         interlaced: false,

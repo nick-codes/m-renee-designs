@@ -48,5 +48,6 @@ Linux is case sensitive, and a `.JPG` that is not matched is published as a brok
 `tools/check-dist.mjs` refuses such a build. GitHub meters LFS downloads, so the workflow caches
 them and skips `assets/`, the raw footage the site does not use.
 
-The build compresses images (`vite-plugin-imagemin`). If its programs did not install on a computer,
-a build made there publishes the original files instead.
+The photos are published as they are. `COMPRESS_IMAGES=true npm run build` compresses them (JPEG
+quality 80), which roughly halves the site's size. To publish that, set the variable on the
+workflow's build step and compare the photos on https://mrd.nick.codes before a release.
