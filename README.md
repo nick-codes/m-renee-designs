@@ -166,6 +166,7 @@ npm run deploy-production
 - **Designs (`/designs`)** - Product showcase and gallery
 - **Custom (`/custom`)** - Custom design services information
 - **Contact (`/contact`)** - Contact information and Instagram feed
+- **Authenticity (`/authenticity`)** - Notch's authenticity check, embedded. Not linked from the menu. The build also writes `authenticity.html` so a tapped NFC tag opens it directly
 
 ## 🔄 Route Redirects
 
