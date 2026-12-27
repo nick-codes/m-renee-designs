@@ -50,7 +50,7 @@ const Authenticity = () => {
         color: 'var(--textbox-text)'
       }}>
         <h1 className="text-2xl md:text-4xl font-bold">{t('authenticity.title')}</h1>
-        <p className="text-base md:text-lg" style={{ margin: '16px 0' }}>{t('authenticity.description')}</p>
+        <p className="text-base md:text-lg" style={{ margin: '16px 0', whiteSpace: 'pre-line' }}>{t('authenticity.description')}</p>
         <iframe
           ref={frameRef}
           src={buildEmbedUrl(search)}
